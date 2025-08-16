@@ -78,8 +78,73 @@ async function renderAdHtml() {
   }
 }
 
+// Render slider.html content inside #slider-container and initialize slider
+async function renderSliderHtml() {
+  const sliderContainer = document.getElementById("slider-container");
+  if (!sliderContainer) return;
+  try {
+    const res = await fetch("components/slider.html", { cache: "no-store" });
+    const html = await res.text();
+    sliderContainer.innerHTML = html;
+    initSlider();
+  } catch (e) {
+    sliderContainer.innerHTML =
+      "<p style='color:red;'>Failed to load slider.</p>";
+    console.error("Failed to load slider.html:", e);
+  }
+}
+
+// Automated slider logic
+function initSlider() {
+  const slider = document.querySelector("#slider-container .slider");
+  const slides = slider?.querySelector(".slides");
+  const slideImgs = slides?.querySelectorAll(".slide");
+  const dots = slider?.querySelectorAll(".slider-dot");
+  if (!slider || !slides || !slideImgs || slideImgs.length === 0) return;
+
+  let current = 0;
+  const total = slideImgs.length;
+  let intervalId;
+
+  function goToSlide(idx) {
+    slides.style.transform = `translateX(-${idx * 100}%)`;
+    if (dots) {
+      dots.forEach((dot) => dot.classList.remove("active"));
+      if (dots[idx]) dots[idx].classList.add("active");
+    }
+  }
+
+  function nextSlide() {
+    current = (current + 1) % total;
+    goToSlide(current);
+  }
+
+  // Start auto sliding
+  intervalId = setInterval(nextSlide, 3000);
+
+  // Pause on hover
+  slider.addEventListener("mouseenter", () => clearInterval(intervalId));
+  slider.addEventListener("mouseleave", () => {
+    intervalId = setInterval(nextSlide, 3000);
+  });
+
+  // Dot controls
+  if (dots) {
+    dots.forEach((dot, idx) => {
+      dot.addEventListener("click", () => {
+        current = idx;
+        goToSlide(current);
+      });
+    });
+  }
+
+  // Initialize position and active dot
+  goToSlide(current);
+}
+
 // Call renderAdHtml after DOM is ready
 document.addEventListener("DOMContentLoaded", () => {
   loadNavbar();
   renderAdHtml();
+  renderSliderHtml(); // Add this line
 });

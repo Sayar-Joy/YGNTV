@@ -343,3 +343,130 @@ footer.foot p {
   margin: 0.2em 0;
   font-size: clamp(0.8rem, 0.9vw + 0.6rem, 1rem); /* smaller than h5 */
 }
+
+/* =========================
+   Slider Styles
+   ========================= */
+/* Slider styles with 16:9 aspect ratio */
+.slider {
+  width: 100%;
+  max-width: 900px;
+  margin: 1.5rem auto;
+  overflow: hidden;
+  border-radius: 16px;
+  box-shadow: 0 2px 16px rgba(0, 0, 0, 0.15);
+  background: #111;
+  position: relative;
+  aspect-ratio: 16 / 9; /* Ensures 16:9 ratio */
+}
+
+.slides {
+  display: flex;
+  transition: transform 0.7s cubic-bezier(0.77, 0, 0.18, 1);
+  will-change: transform;
+  height: 100%;
+}
+
+.slide {
+  min-width: 100%;
+  object-fit: cover;
+  height: 100%;
+  background: #222;
+  display: block;
+}
+
+/* Responsive: fallback for browsers without aspect-ratio support */
+@supports not (aspect-ratio: 16 / 9) {
+  .slider {
+    height: 0;
+    padding-bottom: 56.25%; /* 16:9 ratio fallback */
+    position: relative;
+  }
+  .slides,
+  .slide {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 100%;
+  }
+}
+
+/* Slider dots (dashes) styles */
+.slider-dots {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.7rem;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 1.1rem;
+  z-index: 2;
+}
+
+.slider-dot {
+  display: inline-block;
+  width: 1.3rem; /* reduced from 2.2rem */
+  height: 0.18rem; /* reduced from 0.25rem */
+  border-radius: 0.12rem;
+  background: #fff3;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.slider-dot.active {
+  background: #e50914;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .slide {
+    height: 100%;
+  }
+}
+
+/* Fix: show full image (no crop) between 600px and 368px while keeping 16:9 wrapper */
+@media (max-width: 600px) and (min-width: 368px) {
+  .slider {
+    aspect-ratio: 16 / 9; /* keep ratio */
+    height: auto;
+    background: #000; /* letterbox background */
+  }
+  .slides {
+    height: 100%;
+  }
+  .slide {
+    height: 100%;
+    object-fit: contain; /* show entire image */
+    object-position: center center;
+    background: #000; /* fill empty space */
+  }
+}
+
+/* Very small screens: still show full image, allow a bit shorter height if space tight */
+@media (max-width: 367px) {
+  .slider {
+    aspect-ratio: auto;
+    height: 160px; /* fallback fixed height */
+    background: #000;
+  }
+  .slides,
+  .slide {
+    height: 100%;
+  }
+  .slide {
+    object-fit: contain;
+    object-position: center center;
+    background: #000;
+  }
+}
+
+/* Remove old forced height that caused cropping */
+@media (max-width: 600px) {
+  .slide {
+    /* height: 180px;  <-- remove this line (override) */
+    height: 100%;
+  }
+}
