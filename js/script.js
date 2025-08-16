@@ -142,30 +142,245 @@ function initSlider() {
   goToSlide(current);
 }
 
-function initMediaToggle() {
-  const toggle = document.getElementById("mediaToggle");
-  if (!toggle) return;
-  const links = toggle.querySelectorAll("a[data-type]");
-  links.forEach((link) => {
-    link.addEventListener("click", (e) => {
-      e.preventDefault();
-      if (link.classList.contains("active")) return;
-      links.forEach((l) => l.classList.remove("active"));
-      link.classList.add("active");
-      const type = link.dataset.type;
-      const header = document.querySelector("#header-container h5");
-      if (header)
-        header.textContent =
-          type === "movies" ? "Popular Movies" : "Popular Series";
-      console.log("Switched to:", type);
-    });
+// helper: determine type from URL like "?series" or "?movies"
+function typeFromLocation() {
+  const q = (window.location.search || "").replace(/^\?/, "");
+  return q === "series" ? "series" : q === "movies" ? "movies" : "movies";
+}
+
+/* ---------- API DATA LOADING (REVISED) ---------- */
+
+// Build a safe absolute API URL
+function buildApiUrl() {
+  // Hardcode base to localhost root instead of window.origin
+  const base =
+    window.location.protocol === "file:"
+      ? "http://localhost"
+      : `${window.location.protocol}//${window.location.hostname}`;
+  return `${base}/movie_api/api.php?type=both&ts=${Date.now()}`;
+}
+
+function showLoading() {
+  ["popular-movies-container", "trending-movies-container"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = "<p class='loading-msg'>Loading...</p>";
   });
 }
 
-// Call renderAdHtml after DOM is ready
-document.addEventListener("DOMContentLoaded", () => {
+function showDataError(msg, raw = "") {
+  ["popular-movies-container", "trending-movies-container"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el)
+      el.innerHTML = `<div style="color:#f66;font-size:.75rem;">
+        ${msg}
+        <button id="retryFetch" style="margin-left:6px;">Retry</button>
+        ${
+          raw
+            ? `<details style="margin-top:4px;"><summary style="cursor:pointer;">Details</summary><pre style="white-space:pre-wrap;font-size:.65rem;">${raw
+                .replace(
+                  /[<>&]/g,
+                  (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;" }[c])
+                )
+                .slice(0, 2000)}</pre></details>`
+            : ""
+        }
+      </div>`;
+  });
+}
+
+async function fetchApiData() {
+  const url = buildApiUrl();
+  console.log("[API] Fetching:", url);
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 10000); // 10s timeout
+  let res;
+  try {
+    res = await fetch(url, {
+      cache: "no-store",
+      headers: { Accept: "application/json" },
+      signal: controller.signal,
+    });
+  } catch (e) {
+    clearTimeout(timeout);
+    if (e.name === "AbortError")
+      throw new Error("Timeout (10s) contacting API");
+    throw new Error("Network / CORS error: " + e.message);
+  }
+  clearTimeout(timeout);
+
+  const status = res.status;
+  const ct = res.headers.get("content-type") || "";
+  const raw = await res.text();
+  const trimmed = raw.trim();
+
+  console.log("[API] Status:", status, "Content-Type:", ct);
+  if (!res.ok) {
+    throw new Error(`HTTP ${status} (body length ${raw.length})`);
+  }
+
+  try {
+    const json = JSON.parse(trimmed);
+    if (
+      !json ||
+      typeof json !== "object" ||
+      (!Array.isArray(json.movies) && !Array.isArray(json.series))
+    ) {
+      throw new Error("Missing movies/series arrays");
+    }
+    console.log("[API] Parsed OK:", {
+      movies: json.movies?.length,
+      series: json.series?.length,
+    });
+    return json;
+  } catch (e) {
+    console.error("[API] Parse failed. Raw snippet:", trimmed.slice(0, 500));
+    throw new Error("Invalid JSON: " + e.message);
+  }
+}
+
+// Replace previous DOMContentLoaded initializer
+document.addEventListener("DOMContentLoaded", async () => {
   loadNavbar();
   renderAdHtml();
-  renderSliderHtml(); // Add this line
-  initMediaToggle();
+  renderSliderHtml();
+
+  showLoading();
+
+  let globalData;
+  try {
+    globalData = await fetchApiData();
+  } catch (e) {
+    console.error("[API] Final failure:", e);
+    showDataError("Failed to load data: " + e.message);
+    // Attach retry
+    document.addEventListener(
+      "click",
+      (ev) => {
+        if (ev.target && ev.target.id === "retryFetch") {
+          showLoading();
+          // Hard reload ensures fresh request
+          setTimeout(() => location.reload(), 50);
+        }
+      },
+      { once: true }
+    );
+    return;
+  }
+
+  initMediaToggle(globalData);
 });
+
+// (Optional) expose for console debugging
+window.__dumpMediaData = () => {
+  console.log(
+    "Popular container HTML:",
+    document.getElementById("popular-movies-container")?.innerHTML
+  );
+  console.log(
+    "Trending container HTML:",
+    document.getElementById("trending-movies-container")?.innerHTML
+  );
+};
+
+// Update initMediaToggle to NOT fallback to local data.js
+function initMediaToggle(globalData) {
+  if (!globalData) return;
+
+  const container = document.getElementById("mediaToggle");
+  if (!container) return;
+  const links = container.querySelectorAll("a[data-type]");
+
+  links.forEach((a) => a.setAttribute("href", `index.html?${a.dataset.type}`));
+
+  function setActive(type, push = true) {
+    links.forEach((a) => a.classList.toggle("active", a.dataset.type === type));
+
+    const typeTitle = type === "series" ? "Series" : "Movies";
+
+    // Because duplicate id="header-container" exists, use all matching elements
+    document.querySelectorAll("#header-container h5").forEach((h5, idx) => {
+      h5.textContent = (idx === 0 ? "Popular " : "Trending ") + typeTitle;
+    });
+
+    const popular = getItemsForType(globalData, type);
+    const trending = popular.slice().reverse();
+
+    renderMoviesInto("popular-movies-container", popular);
+    renderMoviesInto("trending-movies-container", trending);
+
+    if (push) history.pushState({ type }, "", `index.html?${type}`);
+  }
+
+  links.forEach((a) => {
+    a.addEventListener("click", (e) => {
+      e.preventDefault();
+      setActive(a.dataset.type, true);
+    });
+  });
+
+  window.addEventListener("popstate", () => {
+    setActive(typeFromLocation(), false);
+  });
+
+  setActive(typeFromLocation(), false);
+}
+
+// getItemsForType unchanged but now only uses provided globalData
+function getItemsForType(globalData, type) {
+  if (!globalData) return [];
+  if (type === "series" && Array.isArray(globalData.series))
+    return globalData.series.slice(0, 6);
+  if (type !== "series" && Array.isArray(globalData.movies))
+    return globalData.movies.slice(0, 6);
+  return [];
+}
+
+function renderMoviesInto(containerId, movies, options = {}) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+
+  container.innerHTML = "";
+  if (!movies || movies.length === 0) {
+    container.innerHTML = "<p>No movies available.</p>";
+    return;
+  }
+
+  const currentType =
+    document.querySelector("#mediaToggle a.active")?.dataset.type || "movies";
+
+  movies.forEach((item) => {
+    const title = item.title || item.name || "Untitled";
+    const poster = item.image || item.poster || "images/placeholder.png";
+    const duration = item.duration || "";
+    const year =
+      item.year || (item.release_date ? item.release_date.split("-")[0] : "");
+    const id = item.id || "";
+
+    const itemCardLink = document.createElement("a");
+    itemCardLink.classList.add("movie-card");
+    itemCardLink.setAttribute("href", item.link || "#");
+    itemCardLink.setAttribute("role", "link");
+    itemCardLink.setAttribute("aria-label", title);
+    itemCardLink.dataset.id = id;
+    itemCardLink.dataset.type = currentType;
+
+    itemCardLink.innerHTML = `
+            <div class="movie-poster-wrap">
+              <img src="${poster}" alt="${title}" onerror="this.src='images/placeholder.png'">
+            </div>
+            <h6>${title}</h6>
+            ${duration ? `<p>${duration} mins</p>` : ""}
+            ${year ? `<p>${year}</p>` : ""}
+        `;
+
+    itemCardLink.addEventListener("click", (e) => {
+      if ((item.link || "#") === "#") e.preventDefault();
+      // custom click handling can go here
+    });
+
+    container.appendChild(itemCardLink);
+  });
+}
+
+// All references to data.js and window.data have been removed.
+// This script now relies solely on the API for data loading.
