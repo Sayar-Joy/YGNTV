@@ -142,9 +142,30 @@ function initSlider() {
   goToSlide(current);
 }
 
+function initMediaToggle() {
+  const toggle = document.getElementById("mediaToggle");
+  if (!toggle) return;
+  const links = toggle.querySelectorAll("a[data-type]");
+  links.forEach((link) => {
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      if (link.classList.contains("active")) return;
+      links.forEach((l) => l.classList.remove("active"));
+      link.classList.add("active");
+      const type = link.dataset.type;
+      const header = document.querySelector("#header-container h5");
+      if (header)
+        header.textContent =
+          type === "movies" ? "Popular Movies" : "Popular Series";
+      console.log("Switched to:", type);
+    });
+  });
+}
+
 // Call renderAdHtml after DOM is ready
 document.addEventListener("DOMContentLoaded", () => {
   loadNavbar();
   renderAdHtml();
   renderSliderHtml(); // Add this line
+  initMediaToggle();
 });

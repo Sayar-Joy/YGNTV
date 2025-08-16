@@ -470,3 +470,42 @@ footer.foot p {
     height: 100%;
   }
 }
+
+/* =========================
+   Movies / Series toggle row
+   ========================= */
+/* Media toggle as two equal columns; links centered and underline spans whole column */
+.media-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr; /* two equal columns that split the main container */
+  width: 100%; /* fill the available width of main-container */
+  max-width: none;
+  margin: 1rem 0 0; /* sit inside main-container padding */
+  gap: 0;
+  box-sizing: border-box;
+}
+
+/* Make each link occupy its column and center its content */
+.media-toggle a {
+  display: flex;
+  align-items: center;
+  justify-content: center; /* center text horizontally */
+  width: 100%;
+  height: 48px; /* consistent clickable area */
+  color: #6b6b6b;
+  font-weight: 700;
+  text-decoration: none;
+  border-bottom: 3px solid transparent; /* full-width underline per column */
+  transition: color 180ms ease, border-color 180ms ease;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.media-toggle a.active {
+  color: #e50914;
+  border-bottom-color: #e50914;
+}
+
+.media-toggle a:not(.active):hover {
+  color: #e50914;
+}
