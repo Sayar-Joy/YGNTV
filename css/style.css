@@ -686,3 +686,318 @@ a.movie-card p {
 @supports (aspect-ratio: auto) {
   /* no-op: aspect-ratio already used above */
 }
+
+/* === Genre Cards Styles === */
+:root {
+  --bg: #0b0b0b;
+  --fg: #f5f5f5;
+  --muted: #b8b8b8;
+  --card-w: 170px;
+  --card-h: 220px;
+  --gap: 16px;
+  --radius: 16px;
+  --shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+}
+.wrap {
+  padding: 16px clamp(8px, 3vw, 24px);
+}
+h1 {
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  margin: 8px 0 18px;
+}
+.subtitle {
+  color: var(--muted);
+  margin: 0 0 18px;
+  font-size: 14px;
+}
+.scroller {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: var(--card-w);
+  gap: var(--gap);
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 10px 2px 14px;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+.scroller::-webkit-scrollbar {
+  height: 10px;
+}
+.scroller::-webkit-scrollbar-track {
+  background: #111;
+  border-radius: 999px;
+}
+.scroller::-webkit-scrollbar-thumb {
+  background: #2b2b2b;
+  border-radius: 999px;
+}
+.genre {
+  scroll-snap-align: start;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  text-decoration: none;
+  color: inherit;
+  border-radius: var(--radius);
+  isolation: isolate;
+}
+.mosaic {
+  position: relative;
+  width: var(--card-w);
+  height: var(--card-h);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  background: #151515;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: 1fr;
+  gap: 3px;
+}
+.mosaic img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: 0 !important;
+  background: #0f0f0f;
+  aspect-ratio: 1 / 1;
+}
+.label {
+  text-align: center;
+  font-weight: 700;
+  font-size: 14px;
+  margin-top: 7px;
+  letter-spacing: 0.2px;
+}
+.scroller.drag-enabled {
+  cursor: grab;
+}
+.scroller.drag-enabled:active {
+  cursor: grabbing;
+}
+@media (max-width: 560px) {
+  :root {
+    --card-w: 120px;
+    --card-h: 150px;
+    --gap: 10px;
+  }
+  .label {
+    font-size: 12px;
+  }
+}
+
+/* Add to your style.css or in a <style> block */
+
+/* Make genre wrap and cards the same size as movie cards */
+:root {
+  --card-w: 150px; /* match movie card width */
+  --card-h: 200px; /* match movie card height */
+  --gap: 16px;
+  --radius: 16px;
+  --shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+}
+
+.scroller {
+  grid-auto-columns: var(--card-w);
+  gap: var(--gap);
+  padding: 10px 2px 14px;
+}
+
+.mosaic {
+  width: var(--card-w);
+  height: var(--card-h);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.label {
+  font-size: 14px;
+  margin-top: 7px;
+}
+
+@media (max-width: 560px) {
+  :root {
+    --card-w: 100px;
+    --card-h: 125px;
+    --gap: 10px;
+  }
+  .label {
+    font-size: 12px;
+  }
+  .mosaic {
+    border-radius: 10px;
+  }
+}
+/* ===== Movie/Series Detail Page Styles ===== */
+.movie-container {
+  max-width: auto;
+  width: 90%;
+  margin: 2rem auto;
+  padding: 2rem 1.5rem;
+  background: #181818;
+  border-radius: 1.2rem;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.25);
+}
+
+.row-custom {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem;
+}
+
+.col-img {
+  flex: 1 1 240px;
+  max-width: 320px;
+  min-width: 180px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.text-center-custom {
+  text-align: center;
+}
+
+.movie-poster {
+  width: 100%;
+  max-width: 260px;
+  border-radius: 1rem;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.18);
+  background: #222;
+  object-fit: cover;
+}
+
+.col-info {
+  flex: 2 1 340px;
+  min-width: 220px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+.col-info h2 {
+  font-size: 2rem;
+  margin: 0 0 0.5rem 0;
+  font-weight: 700;
+  color: #fff;
+}
+
+.col-info p {
+  margin: 0.3em 0;
+  color: #e0e0e0;
+  font-size: 1rem;
+}
+
+.genre-list {
+  margin: 0.7em 0 1em 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5em;
+}
+
+.genre-link {
+  text-decoration: none;
+}
+
+.genre-badge {
+  display: inline-block;
+  background: #444;
+  color: #fff;
+  border-radius: 0.7em;
+  padding: 0.2em 0.8em;
+  font-size: 0.95em;
+  font-weight: 600;
+  margin-right: 0.2em;
+}
+
+.action-buttons {
+  margin: 2rem 0 1.5rem 0;
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.btn-red {
+  background: #e50914;
+  color: #fff;
+  border: none;
+  padding: 0.6em 1.3em;
+  border-radius: 0.5em;
+  font-weight: bold;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.btn-red:hover {
+  background: #b20710;
+}
+
+.btn-outline {
+  background: transparent;
+  color: #fff;
+  border: 2px solid #fff;
+  padding: 0.6em 1.3em;
+  border-radius: 0.5em;
+  font-weight: bold;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.btn-outline:hover {
+  background: #fff;
+  color: #181818;
+}
+
+.btn-warning {
+  background: #ffc107;
+  color: #222;
+  border: none;
+  padding: 0.6em 1.3em;
+  border-radius: 0.5em;
+  font-weight: bold;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.btn-warning:hover {
+  background: #ffb300;
+}
+
+.related-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 0.5rem;
+  margin-top: 2rem;
+}
+
+.related-header h5 {
+  margin: 0;
+  font-size: 1.2rem;
+  color: #fff;
+}
+
+/* Responsive adjustments */
+@media (max-width: 700px) {
+  .movie-container {
+    padding: 1rem 0.5rem;
+  }
+  .row-custom {
+    flex-direction: column;
+    gap: 1.2rem;
+  }
+  .col-img,
+  .col-info {
+    max-width: 100%;
+    min-width: 0;
+  }
+  .movie-poster {
+    max-width: 100%;
+  }
+}

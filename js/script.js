@@ -244,6 +244,17 @@ document.addEventListener("DOMContentLoaded", async () => {
   renderAdHtml();
   renderSliderHtml();
 
+  // Load demo.html into #genre-container
+  const genreContainer = document.getElementById("genre-container");
+  if (genreContainer) {
+    const res = await fetch("../components/demo.html");
+    genreContainer.innerHTML = await res.text();
+    // After HTML is loaded, load the drag JS
+    const script = document.createElement("script");
+    script.src = "js/genreTags.js";
+    document.body.appendChild(script);
+  }
+
   showLoading();
 
   let globalData;
@@ -356,9 +367,15 @@ function renderMoviesInto(containerId, movies, options = {}) {
       item.year || (item.release_date ? item.release_date.split("-")[0] : "");
     const id = item.id || "";
 
+    // Use <a> for accessibility and SEO, but handle click for SPA-like navigation
     const itemCardLink = document.createElement("a");
     itemCardLink.classList.add("movie-card");
-    itemCardLink.setAttribute("href", item.link || "#");
+    itemCardLink.setAttribute(
+      "href",
+      `detail.html?id=${encodeURIComponent(id)}${
+        currentType === "series" ? "&type=series" : ""
+      }`
+    );
     itemCardLink.setAttribute("role", "link");
     itemCardLink.setAttribute("aria-label", title);
     itemCardLink.dataset.id = id;
@@ -373,9 +390,14 @@ function renderMoviesInto(containerId, movies, options = {}) {
             ${year ? `<p>${year}</p>` : ""}
         `;
 
+    // Optional: SPA-like navigation (remove if you want full page reload)
     itemCardLink.addEventListener("click", (e) => {
-      if ((item.link || "#") === "#") e.preventDefault();
-      // custom click handling can go here
+      e.preventDefault();
+      if (id) {
+        window.location.href = `detail.html?id=${encodeURIComponent(id)}${
+          currentType === "series" ? "&type=series" : ""
+        }`;
+      }
     });
 
     container.appendChild(itemCardLink);
