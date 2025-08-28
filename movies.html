@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Document</title>
+    <title>Movies</title>
     <link rel="stylesheet" href="css/style.css" />
     <link
       rel="stylesheet"
@@ -12,6 +12,31 @@
   </head>
   <body>
     <div id="navbar-container"></div>
-    <script src="js/script.js"></script>
+    <div id="main-container">
+      <div id="ad-container"></div>
+
+      <!-- Removed media toggle: this page is movies-only -->
+
+      <div id="header-container">
+        <h5>Popular Movies</h5>
+        <a href="popularMovies.html" class="red-button"
+          >See all<span class="arrow">→</span></a
+        >
+      </div>
+      <div class="movie-card-container" id="popular-movies-container"></div>
+
+      <div id="header-container">
+        <h5>Trending Movies</h5>
+        <a href="trendingMovies.html" class="red-button"
+          >See all<span class="arrow">→</span></a
+        >
+      </div>
+      <div class="movie-card-container" id="trending-movies-container"></div>
+    </div>
+    <footer class="foot">
+      <p>YangonTV</p>
+      <p>@All Right Reserved</p>
+    </footer>
+    <script src="js/movies.js"></script>
   </body>
 </html>

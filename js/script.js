@@ -294,6 +294,8 @@ window.__dumpMediaData = () => {
 };
 
 // Update initMediaToggle to NOT fallback to local data.js
+// ...existing code...
+
 function initMediaToggle(globalData) {
   if (!globalData) return;
 
@@ -308,9 +310,18 @@ function initMediaToggle(globalData) {
 
     const typeTitle = type === "series" ? "Series" : "Movies";
 
-    // Because duplicate id="header-container" exists, use all matching elements
+    // Update headings
     document.querySelectorAll("#header-container h5").forEach((h5, idx) => {
       h5.textContent = (idx === 0 ? "Popular " : "Trending ") + typeTitle;
+    });
+
+    // Update the "See all" links based on active type
+    document.querySelectorAll("#header-container a.red-button").forEach((a, idx) => {
+      if (type === "series") {
+        a.href = idx === 0 ? "popularSeries.html" : "trendingSeries.html";
+      } else {
+        a.href = idx === 0 ? "popularMovies.html" : "trendingMovies.html";
+      }
     });
 
     const popular = getItemsForType(globalData, type);
@@ -335,6 +346,8 @@ function initMediaToggle(globalData) {
 
   setActive(typeFromLocation(), false);
 }
+
+// ...existing
 
 // getItemsForType unchanged but now only uses provided globalData
 function getItemsForType(globalData, type) {
