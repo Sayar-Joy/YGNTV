@@ -65,6 +65,12 @@ async function renderDetail() {
   const item = data.detail || data.movie || data.series || data || {};
   const related = data.related || [];
 
+  // Set document title for nicer breadcrumb label
+  try {
+    const base = type === "series" ? "Series" : "Movies";
+    if (item.title) document.title = `${item.title} - ${base}`;
+  } catch {}
+
   // Render genres as badges
   let genresHtml = "";
   if (Array.isArray(item.genres)) {
@@ -184,3 +190,11 @@ async function renderDetail() {
 
 // Run on page load
 document.addEventListener("DOMContentLoaded", renderDetail);
+
+// If breadcrumb script is loaded, update after detail renders
+document.addEventListener("DOMContentLoaded", () => {
+  if (typeof window.updateBreadcrumb === "function") {
+    // slight delay to ensure title has been set
+    setTimeout(() => window.updateBreadcrumb(), 0);
+  }
+});

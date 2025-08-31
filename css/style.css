@@ -14,6 +14,33 @@ body {
 }
 
 /* =========================
+   Breadcrumbs
+   ========================= */
+.breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  margin: 12px 16px;
+  color: #bcbcbc;
+}
+.breadcrumb a {
+  color: #ffffff;
+  text-decoration: none;
+}
+.breadcrumb a:hover {
+  text-decoration: underline;
+}
+.breadcrumb .sep {
+  opacity: 0.5;
+}
+.breadcrumb .current {
+  color: #e5e5e5;
+  font-weight: 600;
+}
+
+/* =========================
    Navbar Layout
    ========================= */
 .custom-navbar {
@@ -580,6 +607,7 @@ footer.foot p {
   font-size: 0.55rem;
   line-height: 1.15;
   display: -webkit-box;
+  line-clamp: 1; /* standard */
   -webkit-line-clamp: 1; /* single line to save height */
   -webkit-box-orient: vertical;
   overflow: hidden;

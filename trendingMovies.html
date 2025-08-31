@@ -8,15 +8,20 @@
   </head>
   <body>
     <div id="navbar-container"></div>
+    <nav id="breadcrumb" class="breadcrumb" aria-label="Breadcrumb"></nav>
 
     <main id="main-container">
       <h1>Trending Movies</h1>
 
       <!-- required by js/allMovies.js -->
-      <div id="trending-movies-container-all" class="movie-card-container"></div>
+      <div
+        id="trending-movies-container-all"
+        class="movie-card-container"
+      ></div>
       <!-- pagination will be injected as #trending-movies-container-all-pagination -->
     </main>
 
+    <script src="js/breadcrumbs.js"></script>
     <script src="js/allMovies.js"></script>
   </body>
 </html>
